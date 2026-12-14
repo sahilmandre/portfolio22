@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react'
 import './Preloader.css'
 
-// A terminal-style boot screen. It types build lines while a REAL 0->100%
-// counter fills — driven by the hero 3D chunk, web fonts and window load — then
-// fades out. Keeping it up until the 3D chunk is ready also hides the brief
-// terminal->3D swap in the hero, so there's no flicker on reveal.
+// A terminal-style boot screen. It types a build command, then prints the build
+// log in step with a REAL 0->100% counter — driven by the hero 3D scene having
+// drawn its first frames, web fonts and a minimum show time — then fades out.
+// Keeping it up until the 3D scene has actually rendered also hides the shader
+// compile hitch and the brief terminal->3D swap in the hero, so the overlay
+// lifts onto a live, settled scene.
 
-const BOOT = [
-  '$ npm run build',
+const CMD = '$ npm run build'
+const LOG = [
   '▲ vite v6 · building for production…',
   '✓ 214 modules transformed',
   '✓ bundling 3D workspace · three.js',
   '✓ fonts loaded · shaders warm',
   '✓ deploy ready — launching ✨',
 ]
+// Progress (%) at which each log line prints. Output lines appear whole, like a
+// real build, so the log always reaches "launching" by the time it lifts (the
+// old per-character typing needed ~8s and never got past line 3).
+const LOG_AT = [14, 36, 58, 80, 99]
 
 const reduced =
   typeof window !== 'undefined' &&
@@ -37,26 +43,36 @@ function Line({ text }) {
 }
 
 export default function Preloader({ onDone }) {
-  const [lines, setLines] = useState(reduced ? BOOT : [])
-  const [typing, setTyping] = useState('')
+  const [typed, setTyped] = useState(reduced ? CMD.length : 0)
   const [pct, setPct] = useState(0)
   const [leaving, setLeaving] = useState(false)
 
   // Real readiness -> percentage. The bar rides a time ramp to ~92% so it always
   // moves, then completes once the things that actually matter for the first view
-  // are ready (the hero 3D chunk + web fonts). A hard MAX_MS caps the wait so a
-  // slow font/chunk can never strand the loader.
+  // are ready (the hero 3D scene rendering + web fonts). A hard MAX_MS caps the
+  // wait so a slow font/chunk/GPU can never strand the loader.
   useEffect(() => {
     const start = performance.now()
     const MIN_MS = reduced ? 600 : 1600
     const MAX_MS = reduced ? 2000 : 3400
     let raf
+    let hold
     let all = false
 
     const tasks = []
-    // Preload the heavy 3D chunk ONLY where the hero actually uses it (desktop),
-    // so phones don't front-load three.js just to show the DOM terminal.
-    if (use3D) tasks.push(import('../three/HeroDeskCanvas').catch(() => {}))
+    // Wait for the hero 3D ONLY where the hero actually uses it (desktop), so
+    // phones don't front-load three.js just to show the DOM terminal.
+    // 'hero3d:ready' fires after the scene's first frames (shaders compiled),
+    // or straight away if WebGL fails and the hero falls back to the DOM terminal.
+    if (use3D) {
+      tasks.push(import('../three/HeroDeskCanvas').catch(() => {}))
+      tasks.push(
+        new Promise((resolve) => {
+          if (window.__hero3dReady) resolve()
+          else window.addEventListener('hero3d:ready', resolve, { once: true })
+        })
+      )
+    }
     if (document.fonts?.ready) tasks.push(document.fonts.ready.catch(() => {}))
     Promise.allSettled(tasks).then(() => {
       all = true
@@ -72,39 +88,32 @@ export default function Preloader({ onDone }) {
       if (goal === 100 && v > 99) v = 100
       setPct(Math.round(v))
       if (v >= 100) {
-        setLeaving(true)
+        // A beat on "launching" so the finished log registers, then fade.
+        hold = setTimeout(() => setLeaving(true), reduced ? 0 : 180)
         return
       }
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(hold)
+    }
   }, [])
 
-  // Decorative typewriter
+  // Type the command (decorative); the log below it prints by progress.
   useEffect(() => {
     if (reduced) return
     let alive = true
-    let li = 0
     let ci = 0
     let timer
-
     const step = () => {
-      if (!alive || li >= BOOT.length) return
-      const full = BOOT[li]
+      if (!alive) return
       ci += 1
-      setTyping(full.slice(0, ci))
-      if (ci < full.length) {
-        timer = setTimeout(step, 24 + Math.random() * 34)
-      } else {
-        setLines((prev) => [...prev, full])
-        setTyping('')
-        li += 1
-        ci = 0
-        timer = setTimeout(step, 200)
-      }
+      setTyped(ci)
+      if (ci < CMD.length) timer = setTimeout(step, 26 + Math.random() * 30)
     }
-    timer = setTimeout(step, 240)
+    timer = setTimeout(step, 160)
     return () => {
       alive = false
       clearTimeout(timer)
@@ -118,6 +127,12 @@ export default function Preloader({ onDone }) {
     return () => clearTimeout(t)
   }, [leaving, onDone])
 
+  const cmdDone = typed >= CMD.length
+  const shown = cmdDone ? LOG.filter((_, i) => pct >= LOG_AT[i]) : []
+  // The caret rides the end of the newest line (inline, so printing a line
+  // never pushes an existing element down) and goes away once the log is done.
+  const caretOn = !reduced && shown.length < LOG.length
+
   return (
     <div className={`pre${leaving ? ' pre--leaving' : ''}`} role="status" aria-label="Loading" aria-busy={!leaving}>
       <div className="pre__term" aria-hidden="true">
@@ -128,17 +143,18 @@ export default function Preloader({ onDone }) {
           <span className="pre__title">sahil@portfolio — build</span>
         </div>
         <div className="pre__body">
-          {lines.map((l, i) => (
-            <div className="pre__line" key={i}>
-              <Line text={l} />
-            </div>
-          ))}
-          {typing && (
+          {typed > 0 && (
             <div className="pre__line">
-              <Line text={typing} />
-              <span className="pre__caret" />
+              <Line text={CMD.slice(0, typed)} />
+              {caretOn && shown.length === 0 && <span className="pre__caret" />}
             </div>
           )}
+          {shown.map((l, i) => (
+            <div className="pre__line" key={l}>
+              <Line text={l} />
+              {caretOn && i === shown.length - 1 && <span className="pre__caret" />}
+            </div>
+          ))}
         </div>
         <div className="pre__foot">
           <div className="pre__track">

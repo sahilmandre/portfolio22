@@ -1,5 +1,9 @@
 .about {
   background: var(--bg-panel);
+  /* The photo glow bleeds 12% past the frame; on phones that widened the page
+     (sideways scroll, header Résumé button cut off). `clip` — not `hidden` —
+     keeps the sticky photo working. */
+  overflow-x: clip;
 }
 
 .about__grid {
@@ -75,17 +79,29 @@
   margin-bottom: 2rem;
 }
 
+/* 2×2 by default, one row of four when the text column is wide enough
+   (auto-fit used to leave a lone 4th fact on its own row around 1024px). */
+.about__body {
+  container-type: inline-size;
+}
+
 .about__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
   padding: 1.5rem 0;
   border-block: 1px solid var(--line);
   margin-bottom: 2.25rem;
 }
 
+@container (min-width: 600px) {
+  .about__facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .fact dt {
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   color: var(--muted);
   margin-bottom: 0.3rem;
 }
@@ -94,6 +110,8 @@
   font-weight: 700;
   color: var(--ink);
   font-size: 1.1rem;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .about__skills-title {
@@ -114,7 +132,7 @@
 }
 
 .skill-group__label {
-  color: var(--violet);
+  color: var(--violet-ink); /* raw --violet is 3.75:1 on the panel */
   font-weight: 600;
   font-size: 0.9rem;
   padding-top: 0.45rem;

@@ -4,6 +4,8 @@ import './Terminal.css'
 
 // A NON-interactive terminal that auto-types dev commands on a loop — it just
 // looks like the 3D "me" is coding. No input, no commands (keeps the UI calm).
+// Shown as DOM on phones / reduced motion / no WebGL; on desktop the same feed
+// is painted onto the 3D laptop screen (see ScreenTerminal in HeroDeskCanvas).
 
 const SCRIPT = [
   ['cmd', 'npm run dev'],
@@ -19,7 +21,10 @@ const SCRIPT = [
   ['out', '✓ live ✨'],
 ]
 
-export default function DeskTerminal({ className = '' }) {
+// The typing engine, shared by the DOM terminal below (phones / reduced motion /
+// no WebGL) and the 3D laptop screen, which paints the same feed to a texture.
+// Returns the printed lines ({ k: 'cmd' | 'out', text, id }) + the line being typed.
+export function useTerminalFeed() {
   const reduce = useReducedMotion()
   const [rendered, setRendered] = useState([])
   const [typing, setTyping] = useState('')
@@ -70,6 +75,12 @@ export default function DeskTerminal({ className = '' }) {
       clearTimeout(timer)
     }
   }, [reduce])
+
+  return { lines: rendered, typing }
+}
+
+export default function DeskTerminal({ className = '' }) {
+  const { lines: rendered, typing } = useTerminalFeed()
 
   return (
     <div className={`term term--readonly ${className}`} aria-hidden="true">

@@ -55,12 +55,15 @@
   letter-spacing: 0.02em;
 }
 
+/* Fixed height; the log grows DOWN from the top like a fresh shell, so printed
+   lines never move (bottom-anchored stacking shifted every line up each time,
+   which registered as layout shifts). Fits the command + 5 log lines + caret. */
 .pre__body {
   padding: 1.1rem 1.15rem 0.9rem;
   height: 11.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   font-size: 0.85rem;
   line-height: 1.6;
   color: #d7d2ea;

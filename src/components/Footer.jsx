@@ -19,7 +19,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container footer__top">
         <div className="footer__brand">
-          <a href="#top" className="wordmark">
+          <a href="#top" className="wordmark" aria-label={`${SITE.name} — back to top`}>
             <span className="wordmark__first">Sahil</span>
             <span className="wordmark__last">Mandre</span>
           </a>
@@ -51,7 +51,7 @@ export default function Footer() {
 
       <div className="container footer__bottom">
         <span>© {year} Sahil Mandre</span>
-        <span>Built with React, Three.js &amp; GSAP · Portfolio v3</span>
+        <span>Built with React, Three.js &amp; Framer Motion · Portfolio v3</span>
       </div>
     </footer>
   )

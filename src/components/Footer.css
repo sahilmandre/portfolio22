@@ -24,24 +24,29 @@
 
 .footer__col-title {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--violet);
+  color: var(--violet-ink); /* raw --violet is 3.75:1 on the panel */
   margin-bottom: 1.1rem;
 }
 
 .footer__nav ul {
   display: grid;
-  gap: 0.7rem;
+  gap: 0.2rem;
+  margin-top: -0.3rem; /* cancels the first link's padding so text stays put */
 }
 
+/* Padded hit area (was ~23px tall) — same visual rhythm as before */
 .footer__nav a {
+  display: inline-block;
+  padding-block: 0.3rem;
   color: var(--ink-soft);
   transition: color 0.25s var(--ease-out);
 }
-.footer__nav a:hover {
-  color: var(--magenta);
+.footer__nav a:hover,
+.footer__nav a:focus-visible {
+  color: var(--magenta-ink);
 }
 
 .footer__bottom {

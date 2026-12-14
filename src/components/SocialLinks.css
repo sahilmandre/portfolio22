@@ -18,9 +18,16 @@
     transform 0.3s var(--ease-out), background 0.3s var(--ease-out);
 }
 
-.socials__link:hover {
+.socials__link:hover,
+.socials__link:focus-visible {
   color: #fff;
   border-color: var(--line-strong);
   background: rgba(178, 102, 210, 0.14);
+}
+.socials__link:hover {
   transform: translateY(-2px);
+}
+.socials__link:active {
+  transform: translateY(0);
+  transition-duration: 0.08s;
 }

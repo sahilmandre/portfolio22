@@ -42,7 +42,7 @@ public/
 src/
   components/        Header, Footer, Section, Reveal, SocialLinks, ErrorBoundary
   sections/          Hero, Journey, About, Experience, Projects, Evolution, BeyondCode, Contact
-  three/             models, HeroCanvas, JourneyCanvas, Lazy3D
+  three/             HeroDeskCanvas, models, journey/ (scroll-driven life journey)
   data/site.js       single source of content
 ```
 

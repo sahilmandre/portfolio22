@@ -58,14 +58,20 @@
 
 .feature__media {
   display: block;
-  aspect-ratio: 16 / 10;
+  /* Matches the Tradelogy screenshot (1896×945) so its edges aren't cropped */
+  aspect-ratio: 2 / 1;
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
-  transition: transform 0.4s var(--ease-out);
+  background: var(--bg-panel);
+  transition: translate 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
 }
-.feature__media:hover {
-  transform: translateY(-4px);
+.feature__media:focus-visible {
+  border-radius: var(--radius);
+}
+
+.feature__body {
+  min-width: 0;
 }
 
 .feature__flag {
@@ -74,7 +80,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #fff;
-  background: var(--accent-grad);
+  background: var(--accent-grad-fill);
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
   margin-bottom: 1rem;
@@ -86,7 +92,8 @@
 }
 
 .feature__tagline {
-  color: var(--magenta);
+  /* lighter tint of --magenta: ≥4.5:1 across the card's gradient (raw --magenta dips to ~4.3:1) */
+  color: var(--magenta-ink);
   font-weight: 600;
   margin-bottom: 1rem;
 }
@@ -102,23 +109,25 @@
   gap: 0.85rem;
 }
 
-/* Secondary grid */
+/* Secondary grid — 1 col → 2 col → auto-fit. In the 2-up range an odd last
+   card would sit alone, so it spans the row with media beside the text. */
 .proj-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: 1fr;
   gap: clamp(1.25rem, 0.75rem + 1.5vw, 2rem);
 }
 
 .proj {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--surface);
-  transition: transform 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
-}
-.proj:hover {
-  transform: translateY(-5px);
-  border-color: var(--line-strong);
+  /* `translate` (not `transform`): framer-motion's Reveal pins an inline
+     transform on this element, which would swallow a transform-based lift */
+  transition: translate 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
 }
 
 .proj__media {
@@ -126,12 +135,10 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  background: var(--bg-panel);
 }
 .proj__media .thumb {
   transition: transform 0.5s var(--ease-out);
-}
-.proj:hover .thumb {
-  transform: scale(1.05);
 }
 
 .proj__open {
@@ -143,20 +150,16 @@
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
-  background: rgba(20, 18, 31, 0.65);
-  backdrop-filter: blur(6px);
+  background: rgba(20, 18, 31, 0.8);
   color: #fff;
   font-size: 1.05rem;
   opacity: 0;
   transform: translateY(-4px);
   transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
 }
-.proj:hover .proj__open {
-  opacity: 1;
-  transform: translateY(0);
-}
 
 .proj__body {
+  flex: 1;
   padding: 1.25rem 1.35rem 1.5rem;
 }
 
@@ -165,14 +168,92 @@
   margin-bottom: 0.15rem;
 }
 
+/* Stretched link: the whole card is the hit area, with a single tab stop */
+.proj__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .proj__tagline {
   color: var(--muted);
   font-size: 0.92rem;
   margin-bottom: 1rem;
 }
 
-@media (min-width: 860px) {
+/* Interaction states */
+@media (hover: hover) {
+  .feature__media:hover {
+    translate: 0 -4px;
+    border-color: var(--line-strong);
+  }
+  .proj:hover {
+    translate: 0 -5px;
+    border-color: var(--line-strong);
+  }
+  .proj:hover .thumb {
+    transform: scale(1.05);
+  }
+  .proj:hover .proj__open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Touch: no hover to discover the link, so keep the "open" badge visible */
+@media (hover: none) {
+  .proj__open {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keyboard focus: ring + lift on the card (the link itself is clipped by
+   the card's overflow, so its own outline would be invisible) */
+.proj:has(.proj__link:focus-visible) {
+  translate: 0 -5px;
+  border-color: var(--line-strong);
+  outline: 2px solid var(--magenta);
+  outline-offset: 3px;
+}
+.proj:has(.proj__link:focus-visible) .proj__open {
+  opacity: 1;
+  transform: translateY(0);
+}
+@supports selector(:has(a)) {
+  .proj__link:focus-visible {
+    outline: none;
+  }
+}
+
+@media (max-width: 519.98px) {
+  /* Buttons share a row, or stack full-width when they wrap */
+  .feature__links .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 979.98px) {
+  .proj-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .proj:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+}
+
+@media (min-width: 980px) {
+  .proj-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
   .feature {
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1.2fr 1fr;
   }
 }

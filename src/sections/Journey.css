@@ -11,19 +11,30 @@
   z-index: 1;
 }
 
+/* The full-bleed stage ends the section: no empty band before About. */
+.journey--immersive {
+  padding-bottom: 0;
+}
+
 /* Interactive 3D life stage — sticky canvas scrubbed by a tall scroll region */
 .life-scroll {
+  /* Scroll per chapter = how slowly the story unfolds under the wheel: about
+     two screens each (one to walk there, one to linger). The story itself is
+     also rate-limited in Journey.jsx, so a hard fling can't skip chapters. */
+  --chapter-scroll: 170vh;
   position: relative;
-  /* Scroll length = how slow the walk feels. Taller = each phase lingers longer
-     (combined with the eased progress in the Rig this gives the GSAP feel).
-     Tune this single number to taste. */
-  height: 900vh;
+  height: calc(var(--chapters, 7) * var(--chapter-scroll) + 100vh);
 }
 
 .life-stage-sticky {
   position: sticky;
   top: 0;
-  height: 100svh;
+  /* Large viewport height: mobile browsers hide their toolbar as you scroll
+     down, and a 100svh stage then leaves a strip of page showing under it.
+     lvh also never changes, so the canvas isn't resized (and re-framed) every
+     time the toolbar slides in or out. */
+  height: 100vh;
+  height: 100lvh;
   overflow: hidden;
   background: radial-gradient(120% 100% at 50% 0%, #241f3d, #14121f);
 }
@@ -35,19 +46,7 @@
   touch-action: pan-y; /* keep vertical scrolling on touch devices */
 }
 
-.life-stage__hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.75rem;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.life-stage__loading,
-.life-stage__fallback {
+.life-stage__loading {
   position: absolute;
   inset: 0;
   display: grid;
@@ -100,7 +99,8 @@
   border-radius: 50%;
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  color: var(--magenta);
+  /* text-safe magenta: raw --magenta is ~4.3:1 on --surface */
+  color: var(--magenta-ink);
   font-size: 1.4rem;
   box-shadow: 0 0 0 6px rgba(20, 18, 31, 1),
     0 12px 30px -14px rgba(178, 102, 210, 0.7);
@@ -116,7 +116,8 @@
   font-weight: 600;
   font-size: 0.85rem;
   letter-spacing: 0.02em;
-  color: var(--violet);
+  /* text-safe violet: raw --violet is ~4:1 on the section bg, below AA */
+  color: var(--violet-ink);
   padding: 0.25rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: 999px;

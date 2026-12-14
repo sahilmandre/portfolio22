@@ -91,19 +91,30 @@
   /* Feather the edges so the 3D scene melts into the page — no hard dark square */
   -webkit-mask-image: radial-gradient(125% 120% at 55% 42%, #000 60%, transparent 100%);
   mask-image: radial-gradient(125% 120% at 55% 42%, #000 60%, transparent 100%);
+  /* Dragging to orbit must not start a text selection (it used to highlight
+     the laptop terminal's lines + nearby copy) */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .hero__stage canvas {
   width: 100% !important;
   height: 100% !important;
-  cursor: grab;
-  touch-action: none;
 }
-.hero__stage canvas:active {
+/* The R3F event root (OrbitControls listens here). `pan-y` overrides the inline
+   touch-action:none OrbitControls sets: a vertical swipe scrolls the page, a
+   sideways drag still orbits. */
+.hero3d-canvas {
+  cursor: grab;
+  touch-action: pan-y !important;
+}
+.hero3d-canvas:active {
   cursor: grabbing;
 }
 
 .hero__hint {
   position: absolute;
+  z-index: 1; /* always above the canvas, never overdrawn by the scene */
   left: 50%;
   bottom: 0.25rem;
   transform: translateX(-50%);
@@ -113,14 +124,10 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0.8;
+  transition: opacity 0.6s var(--ease-out);
 }
-
-/* Terminal container when mounted on the 3D laptop screen */
-.hero3d-term {
-  width: 620px;
-}
-.hero3d-term .term__body {
-  height: 240px;
+.hero__hint--done {
+  opacity: 0;
 }
 
 /* DOM terminal fallback (phones / reduced-motion / no WebGL) */
@@ -131,7 +138,9 @@
 
 .hero__intro {
   font-size: var(--step-lead);
-  color: var(--violet);
+  /* Text-safe violet: raw --violet is ~4:1 on --bg (less over the orb), under
+     AA at the 16.8px mobile size. #9d87ea ≈ 5.3:1. */
+  color: var(--violet-ink);
   font-weight: 600;
   margin-bottom: 0.5rem;
 }
@@ -152,7 +161,7 @@
 }
 
 .hero__dot {
-  color: var(--magenta);
+  color: var(--magenta-ink); /* text-safe magenta (≈5.4:1; raw --magenta ≈4.3:1) */
   padding-inline: 0.25rem;
 }
 
@@ -213,10 +222,26 @@
   .hero__stage {
     height: min(58vh, 480px);
   }
+  /* Room for the scroll cue (~5rem tall at bottom: 2rem) below the stacked
+     workspace — it used to butt against the terminal (15px gap at 768px). */
+  .hero {
+    padding-bottom: 7.5rem;
+  }
 }
 
 @media (max-width: 600px) {
+  .hero {
+    padding-bottom: 4rem;
+  }
   .hero__scroll {
     display: none;
+  }
+}
+
+/* Narrow phones: once the two CTAs wrap, give each a full row instead of two
+   ragged, left-hugging pills of different widths. */
+@media (max-width: 420px) {
+  .hero__cta .btn {
+    flex: 1 1 auto;
   }
 }

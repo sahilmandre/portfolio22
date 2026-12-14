@@ -5,9 +5,11 @@ import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 import './Projects.css'
 
+const NEW_TAB = '(opens in a new tab)'
+
 function Thumb({ src, name }) {
   const [ok, setOk] = useState(true)
-  if (!ok) {
+  if (!ok || !src) {
     return (
       <div className="thumb thumb--fallback" aria-hidden="true">
         <span>{name.charAt(0)}</span>
@@ -20,6 +22,7 @@ function Thumb({ src, name }) {
       src={src}
       alt={`${name} preview`}
       loading="lazy"
+      decoding="async"
       onError={() => setOk(false)}
     />
   )
@@ -42,7 +45,7 @@ export default function Projects() {
             href={featured.live}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${featured.name} — open live`}
+            aria-label={`${featured.name} — open live ${NEW_TAB}`}
           >
             <Thumb src={featured.image} name={featured.name} />
           </a>
@@ -62,6 +65,7 @@ export default function Projects() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn--primary"
+                aria-label={`${featured.name} live project ${NEW_TAB}`}
               >
                 Live project <FiArrowUpRight aria-hidden="true" />
               </a>
@@ -71,6 +75,7 @@ export default function Projects() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn--ghost"
+                  aria-label={`${featured.name} code on GitHub ${NEW_TAB}`}
                 >
                   <FiGithub aria-hidden="true" /> Code
                 </a>
@@ -83,20 +88,25 @@ export default function Projects() {
       <div className="proj-grid">
         {rest.map((p, i) => (
           <Reveal as="article" className="proj" key={p.name} delay={i * 0.05}>
-            <a
-              className="proj__media"
-              href={p.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${p.name} — open live`}
-            >
+            <div className="proj__media">
               <Thumb src={p.image} name={p.name} />
               <span className="proj__open" aria-hidden="true">
                 <FiArrowUpRight />
               </span>
-            </a>
+            </div>
             <div className="proj__body">
-              <h3 className="proj__name">{p.name}</h3>
+              <h3 className="proj__name">
+                {/* The whole card is the hit area (stretched via ::after) — one tab stop */}
+                <a
+                  className="proj__link"
+                  href={p.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${p.name} ${NEW_TAB}`}
+                >
+                  {p.name}
+                </a>
+              </h3>
               <p className="proj__tagline">{p.tagline}</p>
               <ul className="tags tags--sm">
                 {p.tech.map((t) => (

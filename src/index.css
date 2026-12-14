@@ -18,6 +18,14 @@
   --magenta: #b266d2;       /* accent 2 */
   --accent: #8b74e0;
   --accent-grad: linear-gradient(96deg, #7a63d2, #b266d2);
+  /* Same ramp, deeper magenta stop: white text stays ≥4.6:1 end to end
+     (on --accent-grad it drops to 3.7:1 at the magenta end). Use it wherever
+     the gradient carries text. */
+  --accent-grad-fill: linear-gradient(96deg, #7a63d2, #a052c2);
+  /* Text-safe tints of the accents. Raw --violet is 3.4–3.75:1 and raw
+     --magenta 4.3:1 on the raised surfaces, so small text uses these instead. */
+  --violet-ink: #9d87ea;    /* ≥5.3:1 on --surface, --bg-panel and --bg */
+  --magenta-ink: #c27ddd;   /* ≥5.4:1 on --surface, --bg-panel and --bg */
   --line: rgba(178, 102, 210, 0.16);
   --line-strong: rgba(178, 102, 210, 0.34);
 
@@ -61,8 +69,38 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* No `scroll-behavior: smooth`: Lenis (src/lib/smoothScroll.js) drives the
+     scroll position every frame, and CSS smoothing would fight it. In-page
+     links glide through Lenis instead. */
+  /* The preloader locks body scroll; without a reserved gutter the page widens
+     by the scrollbar while it shows, then jumps back narrower when it lifts. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
+}
+
+/* --- Lenis smooth scrolling (its recommended base CSS) --- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+/* While stopped (boot loader). `hidden`, not Lenis's default `clip`, so the
+   root stays a scroll container and scrollbar-gutter keeps its space. */
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Sections / <main> focused after an in-page jump (so keyboard and screen-
+   reader users continue from there) aren't controls: no focus ring. */
+[data-scroll-focus]:focus {
+  outline: none;
 }
 
 body {
@@ -109,15 +147,30 @@ ul {
   padding: 0;
 }
 
+/* Ring only: outline follows each element's own radius, so focus never
+   changes an element's shape. */
 :focus-visible {
   outline: 2px solid var(--magenta);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 ::selection {
   background: rgba(178, 102, 210, 0.35);
   color: #fff;
+}
+
+/* Visually hidden, still announced by screen readers */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Layout helper — fluid side gutters so content never hugs the edges */
@@ -126,21 +179,23 @@ ul {
   margin-inline: auto;
 }
 
-/* Accessibility: skip link */
+/* Accessibility: skip link. Parked fully off-screen with a transform (a fixed
+   negative `top` let its bottom edge peek in at the top-left of the page). */
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -3rem;
+  top: 1rem;
   z-index: var(--z-toast);
   background: var(--surface-2);
   color: #fff;
   padding: 0.6rem 1rem;
   border-radius: 10px;
   border: 1px solid var(--line-strong);
-  transition: top 0.2s var(--ease-out);
+  transform: translateY(calc(-100% - 1.5rem));
+  transition: transform 0.2s var(--ease-out);
 }
 .skip-link:focus {
-  top: 1rem;
+  transform: none;
 }
 
 /* Respect reduced motion everywhere */

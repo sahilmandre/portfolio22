@@ -30,10 +30,18 @@
   font-weight: 700;
   font-size: clamp(1.15rem, 1rem + 1vw, 1.6rem);
   color: var(--ink);
+  overflow-wrap: anywhere; /* a long address must never push the page sideways */
   transition: color 0.3s var(--ease-out);
+}
+.contact__email svg {
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease-out);
 }
 .contact__email:hover {
   color: var(--magenta);
+}
+.contact__email:hover svg {
+  transform: translate(2px, -2px);
 }
 
 .contact__loc {
@@ -87,6 +95,11 @@
   color: #a49dc4; /* contrast-safe (≥4.5:1 on the input bg) */
 }
 
+.field input:hover,
+.field textarea:hover {
+  border-color: var(--line-strong);
+}
+
 .field input:focus,
 .field textarea:focus {
   outline: none;
@@ -94,22 +107,47 @@
   box-shadow: 0 0 0 3px rgba(178, 102, 210, 0.2);
 }
 
+/* Invalid only after the visitor has interacted (not on first paint) */
+.field input:user-invalid,
+.field textarea:user-invalid {
+  border-color: #e0708a;
+}
+.field input:user-invalid:focus,
+.field textarea:user-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(214, 73, 105, 0.25);
+}
+
 .contact__submit {
   justify-self: start;
   margin-top: 0.3rem;
 }
-.contact__submit:disabled {
+.contact__submit:disabled,
+.contact__submit:disabled:hover {
   opacity: 0.7;
   cursor: progress;
+  transform: none;
+  box-shadow: 0 10px 30px -12px rgba(178, 102, 210, 0.7);
 }
 
 .status {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.55rem;
   font-size: 0.95rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
+  max-width: none;
+}
+.status svg {
+  flex-shrink: 0;
+  margin-top: 0.3em; /* sit on the first line when the message wraps */
+}
+.status a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
 }
 .status--ok {
   color: #b8f0d0;

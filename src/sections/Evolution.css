@@ -1,30 +1,27 @@
+/* 1 col → 2 col → auto-fit. In the 2-up range an odd last card (the current
+   site) spans the row with media beside the text instead of sitting alone. */
 .evo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: 1fr;
   gap: clamp(1.25rem, 0.75rem + 1.5vw, 2rem);
 }
 
 .evo__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--surface);
-  transition: transform 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
-}
-.evo__card:hover {
-  transform: translateY(-5px);
-  border-color: var(--line-strong);
+  /* `translate` (not `transform`): framer-motion's Reveal pins an inline
+     transform on this element, which would swallow a transform-based lift */
+  transition: translate 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
 }
 
 .evo__card--current {
   background: linear-gradient(160deg, var(--surface-2), var(--surface));
   border-color: var(--line-strong);
-}
-
-.evo__inner {
-  display: block;
-  height: 100%;
-  color: inherit;
 }
 
 .evo__media {
@@ -33,14 +30,20 @@
   overflow: hidden;
   background: var(--bg-panel);
 }
+/* Soft scrim so the year stays legible over busy screenshots */
+.evo__media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(20, 18, 31, 0.82), rgba(20, 18, 31, 0));
+  pointer-events: none;
+}
 .evo__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s var(--ease-out);
-}
-.evo__card:hover .evo__media img {
-  transform: scale(1.05);
 }
 
 .evo__now {
@@ -62,16 +65,19 @@
 
 .evo__year {
   position: absolute;
+  z-index: 1;
   left: 0.85rem;
   bottom: 0.85rem;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.5rem;
+  line-height: 1.1;
   color: #fff;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
 .evo__body {
+  flex: 1;
   padding: 1.25rem 1.35rem 1.5rem;
 }
 
@@ -86,18 +92,24 @@
   font-size: 1.3rem;
 }
 
+/* Stretched link: the whole card is the hit area, with a single tab stop */
+.evo__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
 .evo__arrow {
   color: var(--magenta);
   font-size: 1.2rem;
   flex-shrink: 0;
   transition: transform 0.3s var(--ease-out);
 }
-.evo__card:hover .evo__arrow {
-  transform: translate(3px, -3px);
-}
 
 .evo__tech {
-  color: var(--violet);
+  /* lighter tint of --violet: raw --violet is ~3.4:1 on --surface (fails AA) */
+  color: var(--violet-ink);
   font-size: 0.85rem;
   font-weight: 600;
   margin-block: 0.35rem 0.75rem;
@@ -115,7 +127,57 @@
   font-weight: 600;
   letter-spacing: 0.05em;
   color: #fff;
-  background: var(--accent-grad);
+  background: var(--accent-grad-fill);
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
+}
+
+/* Interaction states — only cards that actually link somewhere react
+   (the "current" card isn't clickable, so it shouldn't pretend to be) */
+@media (hover: hover) {
+  .evo__card:has(.evo__link):hover {
+    translate: 0 -5px;
+    border-color: var(--line-strong);
+  }
+  .evo__card:has(.evo__link):hover .evo__media img {
+    transform: scale(1.05);
+  }
+  .evo__card:hover .evo__arrow {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* Keyboard focus: ring + lift on the card (the link's own outline would be
+   clipped by the card's overflow) */
+.evo__card:has(.evo__link:focus-visible) {
+  translate: 0 -5px;
+  border-color: var(--line-strong);
+  outline: 2px solid var(--magenta);
+  outline-offset: 3px;
+}
+.evo__card:has(.evo__link:focus-visible) .evo__arrow {
+  transform: translate(3px, -3px);
+}
+@supports selector(:has(a)) {
+  .evo__link:focus-visible {
+    outline: none;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 979.98px) {
+  .evo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .evo__card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+}
+
+@media (min-width: 980px) {
+  .evo {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
 }

@@ -207,7 +207,7 @@ export const EVOLUTION = [
   {
     year: '2026',
     title: 'The 3D journey',
-    tech: 'React · Three.js · GSAP',
+    tech: 'React · Three.js · Framer Motion',
     href: '#top',
     external: false,
     current: true,

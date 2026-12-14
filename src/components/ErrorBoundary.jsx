@@ -17,6 +17,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error) {
     if (import.meta.env.DEV) console.warn('Canvas fallback:', error)
+    this.props.onError?.(error)
   }
 
   render() {

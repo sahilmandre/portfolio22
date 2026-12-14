@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { SITE } from '../data/site'
 import SocialLinks from '../components/SocialLinks'
@@ -8,6 +8,13 @@ import useInViewport from '../hooks/useInViewport'
 import './Hero.css'
 
 const HeroDeskCanvas = lazy(() => import('../three/HeroDeskCanvas'))
+
+// No WebGL / scene crashed: the DOM terminal takes over, so tell the boot
+// loader not to keep waiting for the 3D scene's first frames.
+const releaseBootLoader = () => {
+  window.__hero3dReady = true
+  window.dispatchEvent(new Event('hero3d:ready'))
+}
 
 export default function Hero() {
   const reduce = useReducedMotion()
@@ -22,11 +29,14 @@ export default function Hero() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Full 3D workspace on wide screens; on phones / reduced-motion the terminal
-  // stands alone (still fully interactive).
+  // Full 3D workspace on wide screens; on phones / reduced-motion the same
+  // auto-typing terminal stands alone as DOM.
   const use3D = wide && !reduce
   // Pause the WebGL scene while the hero is scrolled out of view.
   const [stageRef, stageInView] = useInViewport({ rootMargin: '200px' })
+  // The "drag to look around" hint retires once it has done its job.
+  const [dragged, setDragged] = useState(false)
+  const onInteract = useCallback(() => setDragged(true), [])
   const domTerminal = (
     <div className="hero__terminal-wrap">
       <DeskTerminal />
@@ -66,12 +76,12 @@ export default function Hero() {
         <div className="hero__workspace">
           {use3D ? (
             <div className="hero__stage" ref={stageRef}>
-              <ErrorBoundary fallback={domTerminal}>
+              <ErrorBoundary fallback={domTerminal} onError={releaseBootLoader}>
                 <Suspense fallback={domTerminal}>
-                  <HeroDeskCanvas active={stageInView} />
+                  <HeroDeskCanvas active={stageInView} onInteract={onInteract} />
                 </Suspense>
               </ErrorBoundary>
-              <p className="hero__hint" aria-hidden="true">
+              <p className={`hero__hint${dragged ? ' hero__hint--done' : ''}`} aria-hidden="true">
                 drag to look around
               </p>
             </div>

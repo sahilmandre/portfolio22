@@ -16,10 +16,11 @@ export default function About() {
                 src="/assets/images/me.webp"
                 alt="Sahil Mandre"
                 loading="lazy"
+                decoding="async"
                 onError={() => setImgOk(false)}
               />
             ) : (
-              <div className="about__placeholder" aria-label="Sahil Mandre">
+              <div className="about__placeholder" role="img" aria-label="Sahil Mandre">
                 <span>SM</span>
               </div>
             )}
@@ -46,11 +47,12 @@ export default function About() {
             way to build.
           </Reveal>
 
-          <Reveal className="about__facts" delay={0.15}>
+          <Reveal as="dl" className="about__facts" delay={0.15}>
             {FACTS.map((f) => (
               <div className="fact" key={f.label}>
                 <dt>{f.label}</dt>
-                <dd>{f.value}</dd>
+                {/* nbsp keeps a " · " separator from starting a wrapped line */}
+                <dd>{f.value.replace(' · ', ' · ')}</dd>
               </div>
             ))}
           </Reveal>

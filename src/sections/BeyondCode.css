@@ -50,6 +50,7 @@
 }
 .beyond__list-title svg {
   color: var(--magenta);
+  flex-shrink: 0;
 }
 
 .beyond__list ul {
@@ -57,13 +58,19 @@
   gap: 0.7rem;
 }
 
+/* Icon pinned to the first line, so long items wrap cleanly under the text */
 .beyond__list li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.65rem;
   color: var(--ink-soft);
 }
 .beyond__list li svg {
   color: var(--violet);
   flex-shrink: 0;
+  /* optically centre the 1em icon on the first line (line-height 1.65) */
+  margin-top: 0.33em;
+}
+.beyond__list li span {
+  min-width: 0;
 }

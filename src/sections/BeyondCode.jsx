@@ -1,11 +1,15 @@
 import { FaShieldAlt, FaMicrophone, FaAward } from 'react-icons/fa'
-import { FiCheckCircle } from 'react-icons/fi'
+import { FiAward, FiCheckCircle } from 'react-icons/fi'
 import { BEYOND, AWARDS, CERTS } from '../data/site'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 import './BeyondCode.css'
 
 const ICONS = { shield: FaShieldAlt, mic: FaMicrophone }
+
+// Keep " · " separators attached to the word before them, so a wrapped title
+// never starts a line with a stray middot ("Fest Lead · Anchor / · Mimicry…").
+const glueDots = (s) => s.replace(/ · /g, ' · ')
 
 export default function BeyondCode() {
   return (
@@ -22,7 +26,7 @@ export default function BeyondCode() {
               <div className="beyond__icon" aria-hidden="true">
                 <Icon />
               </div>
-              <h3 className="beyond__title">{b.title}</h3>
+              <h3 className="beyond__title">{glueDots(b.title)}</h3>
               <p className="beyond__blurb">{b.blurb}</p>
             </Reveal>
           )
@@ -32,12 +36,12 @@ export default function BeyondCode() {
       <div className="beyond__lists">
         <Reveal className="beyond__list">
           <h3 className="beyond__list-title">
-            <FaAward aria-hidden="true" /> Awards
+            <FiAward aria-hidden="true" /> Awards
           </h3>
           <ul>
             {AWARDS.map((a) => (
               <li key={a}>
-                <FiCheckCircle aria-hidden="true" /> {a}
+                <FiCheckCircle aria-hidden="true" /> <span>{a}</span>
               </li>
             ))}
           </ul>
@@ -49,7 +53,7 @@ export default function BeyondCode() {
           <ul>
             {CERTS.map((c) => (
               <li key={c}>
-                <FiCheckCircle aria-hidden="true" /> {c}
+                <FiCheckCircle aria-hidden="true" /> <span>{glueDots(c)}</span>
               </li>
             ))}
           </ul>
